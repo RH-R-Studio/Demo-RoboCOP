@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="th">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bug Bot - Fully Equipped</title>
+    <title>Bug Bot - Mobile UI & LiDAR</title>
     <style>
         body {
             margin: 0;
@@ -12,15 +11,13 @@
             overflow: hidden;
             background-color: #1a1a1a;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            touch-action: none;
+            touch-action: none; /* ป้องกันการซูมและเลื่อนหน้าจอระบบ */
         }
-
         #canvas-container {
             width: 100vw;
             height: 100vh;
             display: block;
         }
-
         #ui-container {
             position: absolute;
             top: 20px;
@@ -30,24 +27,13 @@
             padding: 15px 20px;
             border-radius: 12px;
             pointer-events: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
             z-index: 10;
         }
-
-        h1 {
-            margin: 0 0 10px 0;
-            font-size: 24px;
-            color: #4CAF50;
-            text-shadow: 1px 1px 2px #000;
-        }
-
-        p {
-            margin: 5px 0;
-            font-size: 14px;
-            color: #ddd;
-        }
-
+        h1 { margin: 0 0 10px 0; font-size: 24px; color: #4CAF50; text-shadow: 1px 1px 2px #000; }
+        p { margin: 5px 0; font-size: 14px; color: #ddd; }
+        
         /* แผงควบคุมโหมดล้อ */
         #mode-panel {
             position: absolute;
@@ -56,13 +42,12 @@
             background: rgba(0, 0, 0, 0.7);
             padding: 15px;
             border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255,255,255,0.2);
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             z-index: 10;
         }
-
         .mode-btn {
             background: #333;
             color: white;
@@ -75,75 +60,48 @@
             transition: all 0.3s;
             text-align: left;
         }
-
-        .mode-btn:hover {
-            background: #444;
-        }
-
+        .mode-btn:hover { background: #444; }
         .mode-btn.active {
             background: #4CAF50;
             border-color: #81C784;
             box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
         }
 
+        /* ปุ่มควบคุมทิศทาง (ย้ายมาซ้ายล่าง) */
         #d-pad {
             position: absolute;
             bottom: 30px;
-            right: 30px;
-            width: 150px;
-            height: 150px;
+            left: 30px;
+            width: 160px;
+            height: 160px;
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
             grid-template-rows: 1fr 1fr 1fr;
-            gap: 5px;
+            gap: 8px;
             opacity: 0.7;
             transition: opacity 0.3s;
             z-index: 10;
         }
-
-        #d-pad:hover {
-            opacity: 1;
-        }
-
+        #d-pad:hover, #d-pad:active { opacity: 1; }
         .btn {
             background: rgba(255, 255, 255, 0.2);
             border: 2px solid rgba(255, 255, 255, 0.5);
-            border-radius: 10px;
+            border-radius: 12px;
             display: flex;
             justify-content: center;
             align-items: center;
             color: white;
-            font-size: 24px;
+            font-size: 28px;
             user-select: none;
             cursor: pointer;
             backdrop-filter: blur(5px);
         }
-
-        .btn:active {
-            background: rgba(76, 175, 80, 0.6);
-            transform: scale(0.95);
-        }
-
-        #btn-up {
-            grid-column: 2;
-            grid-row: 1;
-        }
-
-        #btn-left {
-            grid-column: 1;
-            grid-row: 2;
-        }
-
-        #btn-down {
-            grid-column: 2;
-            grid-row: 3;
-        }
-
-        #btn-right {
-            grid-column: 3;
-            grid-row: 2;
-        }
-
+        .btn:active { background: rgba(76, 175, 80, 0.6); transform: scale(0.95); }
+        #btn-up { grid-column: 2; grid-row: 1; }
+        #btn-left { grid-column: 1; grid-row: 2; }
+        #btn-down { grid-column: 2; grid-row: 3; }
+        #btn-right { grid-column: 3; grid-row: 2; }
+        
         #loading {
             position: absolute;
             top: 50%;
@@ -155,47 +113,74 @@
             z-index: 20;
         }
 
-        /* ปุ่ม Turbo */
+        /* ปุ่ม Turbo (ย้ายมาขวาล่าง) */
         #btn-turbo {
             position: absolute;
-            bottom: 200px;
+            bottom: 60px;
             right: 30px;
             background: linear-gradient(45deg, #FF9800, #F44336);
             color: white;
-            border: 2px solid #fff;
-            padding: 15px 20px;
+            border: 3px solid #fff;
+            padding: 20px 30px;
             border-radius: 50px;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 20px;
             font-weight: bold;
             box-shadow: 0 4px 15px rgba(244, 67, 54, 0.6);
             transition: transform 0.1s, box-shadow 0.1s;
             user-select: none;
             z-index: 10;
         }
-
-        #btn-turbo:active,
-        #btn-turbo.active {
+        #btn-turbo:active, #btn-turbo.active {
             transform: scale(0.95);
             box-shadow: 0 2px 10px rgba(244, 67, 54, 0.8);
             background: linear-gradient(45deg, #F44336, #D32F2F);
         }
+
+        /* สำหรับหน้าจอแนวนอนและมือถือขนาดเล็ก */
+        @media (max-width: 768px) {
+            #ui-container {
+                padding: 10px;
+                transform: scale(0.85);
+                transform-origin: top left;
+            }
+            #mode-panel {
+                transform: scale(0.85);
+                transform-origin: top right;
+                padding: 10px;
+            }
+            .mode-btn {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            #d-pad {
+                bottom: 20px;
+                left: 20px;
+                width: 140px;
+                height: 140px;
+            }
+            #btn-turbo {
+                bottom: 40px;
+                right: 20px;
+                padding: 15px 20px;
+                font-size: 16px;
+            }
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
-
 <body>
 
     <div id="loading">กำลังประกอบหุ่นยนต์...</div>
     <div id="canvas-container"></div>
-
+    
     <div id="ui-container">
         <h1>Bug Bot 🤖</h1>
         <p><strong>การควบคุม:</strong></p>
-        <p>⌨️ <b>W, A, S, D</b> เพื่อเคลื่อนที่</p>
-        <p>⌨️ <b>Shift</b> เพื่อเปิดเทอร์โบ (เร่งความเร็ว)</p>
-        <p>🖱️ <b>คลิกซ้ายแล้วลาก</b> เพื่อหมุนมุมกล้อง</p>
-        <p style="color: #00ffff; font-weight:bold; margin-top: 10px;">📡 ระบบ LiDAR ตรวจจับวัตถุทำงานอัตโนมัติ</p>
+        <p>⌨️ <b>W,A,S,D</b> หรือ <b>ปุ่มทิศทางล่างซ้าย</b></p>
+        <p>🚀 <b>กดค้างขวาล่าง</b> เพื่อเทอร์โบ</p>
+        <p>👆 <b>ปัดหน้าจอ</b> เพื่อหมุนมุมกล้อง</p>
+        <p style="color: #00ffff; font-weight:bold; margin-top: 10px;">📡 ระบบ LiDAR ตรวจจับวัตถุ</p>
     </div>
 
     <!-- แผงควบคุมฟังก์ชันล้อ -->
@@ -204,13 +189,10 @@
         <button class="mode-btn active" id="btn-track" onclick="setDriveMode('track')">1. ล้อตะขาบ (หลัก)</button>
         <button class="mode-btn" id="btn-car" onclick="setDriveMode('car')">2. กางล้อรถ</button>
         <button class="mode-btn" id="btn-propeller" onclick="setDriveMode('propeller')">3. กางล้อใบพัด</button>
-        <button class="mode-btn" id="btn-boat" onclick="setDriveMode('boat')" style="border-color: #2196F3;">4.
-            โหมดเรือ</button>
-        <button class="mode-btn" id="btn-drone" onclick="setDriveMode('drone')" style="border-color: #9C27B0;">5.
-            โหมดบิน (โดรน)</button>
+        <button class="mode-btn" id="btn-boat" onclick="setDriveMode('boat')" style="border-color: #2196F3;">4. โหมดเรือ</button>
+        <button class="mode-btn" id="btn-drone" onclick="setDriveMode('drone')" style="border-color: #9C27B0;">5. โหมดบิน (โดรน)</button>
         <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 5px 0;">
-        <button class="mode-btn active" id="btn-belly-light" onclick="toggleBellyLight()"
-            style="border-color: #00ffff;">💡 ไฟสปอตไลต์: เปิด</button>
+        <button class="mode-btn active" id="btn-belly-light" onclick="toggleBellyLight()" style="border-color: #00ffff;">💡 ไฟสปอตไลต์: เปิด</button>
     </div>
 
     <div id="d-pad">
@@ -227,33 +209,33 @@
         let isTurbo = false;
 
         let scene, camera, renderer;
-        let robotGroup;
-        let sweeper;
-
+        let robotGroup; 
+        let sweeper; 
+        
         let sirenLightR, sirenLightB; // ไซเรนคู่
         let antennaTip; // ปลายเสาสัญญาณ
         let windTurbineRotor; // ใบพัดกังหันลม
-
-        let lidarSpinner;
-        let time = 0;
-
+        
+        let lidarSpinner; 
+        let time = 0; 
+        
         let trackTexL, trackTexR;
-        let innerTrackWheels = [];
-        let carWheels = [];
-        let propWheels = [];
-        let boatEngineGroup;
-        let boatPropeller;
-        let droneArms = [];
-        let dronePropellers = [];
-        let flameL, flameR, flameMat;
+        let innerTrackWheels = []; 
+        let carWheels = [];        
+        let propWheels = [];       
+        let boatEngineGroup;       
+        let boatPropeller;         
+        let droneArms = [];        
+        let dronePropellers = [];  
+        let flameL, flameR, flameMat; 
 
-        let bellySpotLight;
-        let bellyLightBeam;
-        let isBellyLightOn = true;
+        let bellySpotLight; 
+        let bellyLightBeam; 
+        let isBellyLightOn = true; 
 
         // ระบบตรวจจับ LiDAR
         let raycaster = new THREE.Raycaster();
-        let obstacles = [];
+        let obstacles = []; 
 
         let faceCanvas, faceCtx, faceTexture;
         let blinkTimer = 0;
@@ -261,7 +243,7 @@
 
         let currentMode = 'track';
         let targetRobotY = 0.8;
-
+        
         const moveSpeed = 0.08;
         const turnSpeed = 0.04;
 
@@ -308,11 +290,11 @@
             const plane = new THREE.Mesh(planeGeo, planeMat);
             plane.rotation.x = -Math.PI / 2;
             plane.receiveShadow = true;
-            plane.position.y = -0.01;
+            plane.position.y = -0.01; 
             scene.add(plane);
 
-            createEnvironment();
-            setupFaceCanvas();
+            createEnvironment(); 
+            setupFaceCanvas(); 
             createBugBot();
             setupEvents();
         }
@@ -323,30 +305,30 @@
         function createEnvironment() {
             const obsGeo1 = new THREE.BoxGeometry(2, 2, 2);
             const obsGeo2 = new THREE.DodecahedronGeometry(1.5);
-
-            for (let i = 0; i < 40; i++) {
+            
+            for(let i=0; i<40; i++) {
                 const isBox = Math.random() > 0.5;
                 const geo = isBox ? obsGeo1 : obsGeo2;
-
-                const mat = new THREE.MeshStandardMaterial({
-                    color: 0x555555,
+                
+                const mat = new THREE.MeshStandardMaterial({ 
+                    color: 0x555555, 
                     roughness: 0.8,
-                    emissive: 0x00ffff,
-                    emissiveIntensity: 0
+                    emissive: 0x00ffff, 
+                    emissiveIntensity: 0 
                 });
-
+                
                 const mesh = new THREE.Mesh(geo, mat);
-
+                
                 let angle = Math.random() * Math.PI * 2;
                 let radius = 10 + Math.random() * 50;
                 mesh.position.set(Math.cos(angle) * radius, Math.random() * 1.5, Math.sin(angle) * radius);
-
-                mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+                
+                mesh.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, 0);
                 mesh.scale.setScalar(0.5 + Math.random() * 1.5);
-
+                
                 mesh.castShadow = true;
                 mesh.receiveShadow = true;
-
+                
                 scene.add(mesh);
                 obstacles.push(mesh);
             }
@@ -365,11 +347,11 @@
         }
 
         function drawFace(emotion) {
-            faceCtx.fillStyle = '#051005';
+            faceCtx.fillStyle = '#051005'; 
             faceCtx.fillRect(0, 0, 512, 256);
 
             faceCtx.fillStyle = 'rgba(0, 255, 0, 0.1)';
-            for (let i = 0; i < 256; i += 6) faceCtx.fillRect(0, i, 512, 3);
+            for(let i=0; i<256; i+=6) faceCtx.fillRect(0, i, 512, 3);
 
             faceCtx.strokeStyle = '#00ff00';
             faceCtx.fillStyle = '#00ff00';
@@ -385,26 +367,26 @@
                 faceCtx.beginPath(); faceCtx.arc(leftEyeX, eyeY + 20, 40, Math.PI, Math.PI * 2); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.arc(rightEyeX, eyeY + 20, 40, Math.PI, Math.PI * 2); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.arc(256, 160, 30, 0, Math.PI); faceCtx.stroke();
-            }
+            } 
             else if (emotion === 'blink') {
                 faceCtx.beginPath(); faceCtx.moveTo(leftEyeX - 40, eyeY); faceCtx.lineTo(leftEyeX + 40, eyeY); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.moveTo(rightEyeX - 40, eyeY); faceCtx.lineTo(rightEyeX + 40, eyeY); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.moveTo(230, 180); faceCtx.lineTo(282, 180); faceCtx.stroke();
-            }
+            } 
             else if (emotion === 'moving') {
                 faceCtx.beginPath(); faceCtx.arc(leftEyeX, eyeY, 30, 0, Math.PI * 2); faceCtx.fill();
                 faceCtx.beginPath(); faceCtx.arc(rightEyeX, eyeY, 30, 0, Math.PI * 2); faceCtx.fill();
                 faceCtx.beginPath(); faceCtx.arc(256, 180, 15, 0, Math.PI * 2); faceCtx.fill();
-            }
+            } 
             else if (emotion === 'drone') {
                 faceCtx.beginPath(); faceCtx.moveTo(leftEyeX - 40, eyeY - 30); faceCtx.lineTo(leftEyeX + 30, eyeY + 10); faceCtx.lineTo(leftEyeX - 40, eyeY + 30); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.moveTo(rightEyeX + 40, eyeY - 30); faceCtx.lineTo(rightEyeX - 30, eyeY + 10); faceCtx.lineTo(rightEyeX + 40, eyeY + 30); faceCtx.stroke();
-            }
+            } 
             else if (emotion === 'boat') {
                 faceCtx.beginPath(); faceCtx.arc(leftEyeX, eyeY - 30, 40, 0, Math.PI); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.arc(rightEyeX, eyeY - 30, 40, 0, Math.PI); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.moveTo(226, 180); faceCtx.quadraticCurveTo(241, 150, 256, 180); faceCtx.quadraticCurveTo(271, 210, 286, 180); faceCtx.stroke();
-            }
+            } 
             else if (emotion === 'turbo') {
                 faceCtx.beginPath(); faceCtx.moveTo(leftEyeX - 40, eyeY - 20); faceCtx.lineTo(leftEyeX + 30, eyeY + 10); faceCtx.stroke();
                 faceCtx.beginPath(); faceCtx.moveTo(rightEyeX + 40, eyeY - 20); faceCtx.lineTo(rightEyeX - 30, eyeY + 10); faceCtx.stroke();
@@ -418,7 +400,7 @@
         // ==========================================
         function createTrackMesh() {
             const trackShape = new THREE.Shape();
-            const tr = 0.44; const tl = 1.2;
+            const tr = 0.44; const tl = 1.2;  
             trackShape.absarc(tl, 0, tr, Math.PI * -0.5, Math.PI * 0.5, false);
             trackShape.lineTo(-tl, tr);
             trackShape.absarc(-tl, 0, tr, Math.PI * 0.5, Math.PI * 1.5, false);
@@ -426,18 +408,18 @@
 
             const extrudeSettings = { depth: 0.5, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.05, bevelThickness: 0.05 };
             const trackGeo = new THREE.ExtrudeGeometry(trackShape, extrudeSettings);
-            trackGeo.center(); trackGeo.rotateY(Math.PI / 2);
+            trackGeo.center(); trackGeo.rotateY(Math.PI / 2); 
 
             const canvas = document.createElement('canvas');
             canvas.width = 256; canvas.height = 256;
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#1c1c1c'; ctx.fillRect(0, 0, 256, 256);
-            ctx.fillStyle = '#050505';
-            for (let i = 0; i < 256; i += 32) { ctx.fillRect(0, i, 256, 12); ctx.fillRect(i, 0, 12, 256); }
-
+            ctx.fillStyle = '#050505'; 
+            for(let i = 0; i < 256; i += 32) { ctx.fillRect(0, i, 256, 12); ctx.fillRect(i, 0, 12, 256); }
+            
             const texture = new THREE.CanvasTexture(canvas);
             texture.wrapS = THREE.RepeatWrapping; texture.wrapT = THREE.RepeatWrapping;
-            texture.repeat.set(3, 8);
+            texture.repeat.set(3, 8); 
 
             const trackMat = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9, metalness: 0.4, color: 0x777777 });
             const mesh = new THREE.Mesh(trackGeo, trackMat);
@@ -451,11 +433,11 @@
             const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.4, 16).rotateZ(Math.PI / 2), blackMat);
             group.add(hub);
 
-            const bladeGeo = new THREE.BoxGeometry(0.08, 0.7, 0.25);
+            const bladeGeo = new THREE.BoxGeometry(0.08, 0.7, 0.25); 
             for (let i = 0; i < 4; i++) {
                 const blade = new THREE.Mesh(bladeGeo, colorMat);
                 blade.rotation.x = (Math.PI / 2) * i;
-                blade.rotation.y = Math.PI / 6;
+                blade.rotation.y = Math.PI / 6; 
                 group.add(blade);
             }
             return group;
@@ -463,13 +445,13 @@
 
         function createBugBot() {
             robotGroup = new THREE.Group();
-            robotGroup.position.y = targetRobotY;
+            robotGroup.position.y = targetRobotY; 
 
             const bodyMat = new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.5, metalness: 0.1 });
             const blackMat = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.9 });
             const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 });
             const rimMat = new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.4, metalness: 0.8 });
-            const propMat = new THREE.MeshStandardMaterial({ color: 0xff6600, roughness: 0.6, metalness: 0.2 });
+            const propMat = new THREE.MeshStandardMaterial({ color: 0xff6600, roughness: 0.6, metalness: 0.2 }); 
             const blueLightMat = new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x4488cc });
             const droneMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.7, metalness: 0.6 });
 
@@ -489,11 +471,11 @@
             // ติดตั้งหน้าจอแสดงอารมณ์ที่ส่วนหัว
             // ==========================================
             const screenFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.7, 0.1), blackMat);
-            screenFrame.position.set(0, -0.1, -2.55);
+            screenFrame.position.set(0, -0.1, -2.55); 
             robotGroup.add(screenFrame);
 
             const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.6), new THREE.MeshBasicMaterial({ map: faceTexture }));
-            screen.position.set(0, -0.1, -2.61);
+            screen.position.set(0, -0.1, -2.61); 
             screen.rotation.y = Math.PI;
             robotGroup.add(screen);
 
@@ -524,12 +506,12 @@
                 hlGroup.add(new THREE.Mesh(hlLensGeo, lensMat));
 
                 const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), glowMat);
-                glow.position.z = -0.15; glow.rotation.y = Math.PI;
+                glow.position.z = -0.15; glow.rotation.y = Math.PI; 
                 hlGroup.add(glow);
 
                 const spot = new THREE.SpotLight(0xffffff, 3);
                 spot.angle = Math.PI / 6; spot.penumbra = 0.5; spot.distance = 50; spot.decay = 1.5; spot.castShadow = true;
-                const target = new THREE.Object3D(); target.position.set(0, -1.5, -15);
+                const target = new THREE.Object3D(); target.position.set(0, -1.5, -15); 
                 hlGroup.add(target); spot.target = target;
                 hlGroup.add(spot);
                 robotGroup.add(hlGroup);
@@ -540,11 +522,11 @@
             // ==========================================
             const camBaseGeo = new THREE.CylinderGeometry(0.3, 0.35, 0.4, 16);
             const camBase = new THREE.Mesh(camBaseGeo, blackMat);
-            camBase.position.set(0, 0.7, 0);
+            camBase.position.set(0, 0.7, 0); 
             robotGroup.add(camBase);
 
             const camDome = new THREE.Mesh(new THREE.SphereGeometry(0.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1155ff, roughness: 0.1, metalness: 0.9 }));
-            camDome.position.set(0, 0.9, 0);
+            camDome.position.set(0, 0.9, 0); 
             robotGroup.add(camDome);
 
             // วงแหวนเรืองแสงรอบกล้อง
@@ -556,14 +538,14 @@
             // ระบบเซ็นเซอร์ LiDAR (Roof Rear)
             // ==========================================
             const lidarGroup = new THREE.Group();
-            lidarGroup.position.set(0, 0.9, 1.2);
+            lidarGroup.position.set(0, 0.9, 1.2); 
 
             const lidarBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.25, 0.4, 16), blackMat);
             lidarGroup.add(lidarBase);
 
             lidarSpinner = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.15, 16), new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.5, roughness: 0.5 }));
             lidarSpinner.position.y = 0.25;
-
+            
             const lidarLens = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.05, 16), new THREE.MeshBasicMaterial({ color: 0x00ffff }));
             lidarSpinner.add(lidarLens);
 
@@ -581,18 +563,17 @@
             const spCanvas = document.createElement('canvas');
             spCanvas.width = 256; spCanvas.height = 256;
             const spCtx = spCanvas.getContext('2d');
-            spCtx.fillStyle = '#0a1930'; spCtx.fillRect(0, 0, 256, 256);
+            spCtx.fillStyle = '#0a1930'; spCtx.fillRect(0,0,256,256);
             spCtx.strokeStyle = '#3498db'; spCtx.lineWidth = 4;
-            for (let i = 0; i <= 256; i += 32) {
-                spCtx.beginPath(); spCtx.moveTo(i, 0); spCtx.lineTo(i, 256); spCtx.stroke();
-                spCtx.beginPath(); spCtx.moveTo(0, i); spCtx.lineTo(256, i); spCtx.stroke();
+            for(let i=0; i<=256; i+=32) {
+                spCtx.beginPath(); spCtx.moveTo(i,0); spCtx.lineTo(i,256); spCtx.stroke();
+                spCtx.beginPath(); spCtx.moveTo(0,i); spCtx.lineTo(256,i); spCtx.stroke();
             }
             const solarTex = new THREE.CanvasTexture(spCanvas);
             solarTex.wrapS = THREE.RepeatWrapping; solarTex.wrapT = THREE.RepeatWrapping;
             solarTex.repeat.set(3, 2);
 
             const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 1.2), new THREE.MeshStandardMaterial({ map: solarTex, roughness: 0.2, metalness: 0.8 }));
-            // ขยับโซล่าเซลล์ลงมานิดหน่อยเพื่อหลบ LiDAR
             solarPanel.position.set(0, 0.525, 0.9);
             robotGroup.add(solarPanel);
 
@@ -600,44 +581,42 @@
             // เสาสัญญาณอัพเกรด (Enhanced Antenna)
             // ==========================================
             const antennaGroup = new THREE.Group();
-            // ติดตั้งมุมซ้ายหลัง
             antennaGroup.position.set(-0.7, 0.5, 1.4);
-
+            
             const aPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.04, 1.2), blackMat);
             aPole.position.y = 0.6;
             antennaGroup.add(aPole);
-
-            const aRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 8, 16).rotateX(Math.PI / 2), rimMat);
+            
+            const aRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 8, 16).rotateX(Math.PI/2), rimMat);
             aRing1.position.y = 0.8;
             antennaGroup.add(aRing1);
-
-            const aRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 8, 16).rotateX(Math.PI / 2), rimMat);
+            
+            const aRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 8, 16).rotateX(Math.PI/2), rimMat);
             aRing2.position.y = 1.0;
             antennaGroup.add(aRing2);
-
-            antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+            
+            antennaTip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({color: 0xff0000}));
             antennaTip.position.y = 1.2;
             antennaGroup.add(antennaTip);
-
+            
             robotGroup.add(antennaGroup);
 
             // ==========================================
             // กังหันลมผลิตไฟฟ้า (Mini Wind Turbine)
             // ==========================================
             const turbineGroup = new THREE.Group();
-            // ติดตั้งมุมขวาหลัง
-            turbineGroup.position.set(0.7, 0.5, 1.4);
-
+            turbineGroup.position.set(0.7, 0.5, 1.4); 
+            
             const tPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 1.0), blackMat);
             tPole.position.y = 0.5;
             turbineGroup.add(tPole);
 
             windTurbineRotor = new THREE.Group();
-            windTurbineRotor.position.set(0, 1.0, 0.06);
-            const tHub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12).rotateX(Math.PI / 2), rimMat);
+            windTurbineRotor.position.set(0, 1.0, 0.06); 
+            const tHub = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.12).rotateX(Math.PI/2), rimMat);
             windTurbineRotor.add(tHub);
 
-            for (let i = 0; i < 3; i++) {
+            for(let i=0; i<3; i++) {
                 const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.4, 0.06), bodyMat);
                 blade.position.y = 0.2;
                 const pivot = new THREE.Group();
@@ -657,11 +636,11 @@
 
             const sirenRMat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000 });
             const sirenBMat = new THREE.MeshStandardMaterial({ color: 0x0044ff, emissive: 0x0044ff });
-
+            
             sirenLightR = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.15, 16), sirenRMat);
             sirenLightR.position.set(-0.25, 0.6, 1.6);
             robotGroup.add(sirenLightR);
-
+            
             sirenLightB = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.15, 16), sirenBMat);
             sirenLightB.position.set(0.25, 0.6, 1.6);
             robotGroup.add(sirenLightB);
@@ -671,24 +650,24 @@
             // ไฟสปอตไลต์ใต้ท้องหุ่นยนต์
             // ==========================================
             const bellyLightMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 16), blueLightMat);
-            bellyLightMesh.position.set(0, -0.5, 0);
+            bellyLightMesh.position.set(0, -0.5, 0); 
             robotGroup.add(bellyLightMesh);
 
-            bellySpotLight = new THREE.SpotLight(0x00ffff, 5);
+            bellySpotLight = new THREE.SpotLight(0x00ffff, 5); 
             bellySpotLight.position.set(0, -0.5, 0);
-            bellySpotLight.angle = Math.PI / 4;
+            bellySpotLight.angle = Math.PI / 4; 
             bellySpotLight.penumbra = 0.5;
-            bellySpotLight.distance = 25;
+            bellySpotLight.distance = 25; 
             bellySpotLight.castShadow = true;
             robotGroup.add(bellySpotLight);
 
             const bellyTarget = new THREE.Object3D();
-            bellyTarget.position.set(0, -5, 0);
+            bellyTarget.position.set(0, -5, 0); 
             robotGroup.add(bellyTarget);
             bellySpotLight.target = bellyTarget;
 
             const beamGeo = new THREE.CylinderGeometry(0.2, 3, 6, 32, 1, true);
-            beamGeo.translate(0, -3, 0);
+            beamGeo.translate(0, -3, 0); 
             const beamMat = new THREE.MeshBasicMaterial({ color: 0x00ffff, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
             bellyLightBeam = new THREE.Mesh(beamGeo, beamMat);
             bellyLightBeam.position.set(0, -0.5, 0);
@@ -698,12 +677,12 @@
             // ระบบ 1: ล้อตะขาบ (หลัก)
             // ==========================================
             const trackRight = createTrackMesh();
-            trackRight.mesh.position.set(1.15, -0.4, 0);
+            trackRight.mesh.position.set(1.15, -0.4, 0); 
             robotGroup.add(trackRight.mesh);
             trackTexR = trackRight.texture;
 
             const trackLeft = createTrackMesh();
-            trackLeft.mesh.position.set(-1.15, -0.4, 0);
+            trackLeft.mesh.position.set(-1.15, -0.4, 0); 
             robotGroup.add(trackLeft.mesh);
             trackTexL = trackLeft.texture;
 
@@ -730,7 +709,7 @@
             carWheelPositions.forEach(pos => {
                 const cGroup = new THREE.Group();
                 cGroup.add(new THREE.Mesh(carWheelGeo, tireMat));
-                cGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.28, 16).rotateZ(Math.PI / 2), rimMat));
+                cGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.28, 16).rotateZ(Math.PI/2), rimMat));
                 cGroup.position.set(pos.x, 0.2, pos.z);
                 cGroup.visible = false;
                 robotGroup.add(cGroup);
@@ -747,10 +726,10 @@
             // ระบบ 4: เครื่องยนต์เรือท้ายหุ่น
             // ==========================================
             boatEngineGroup = new THREE.Group();
-            boatEngineGroup.position.set(0, 0.3, 1.85);
-
+            boatEngineGroup.position.set(0, 0.3, 1.85); 
+            
             const engineHousing = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.7), propMat);
-            engineHousing.position.set(0, 0, 0.35);
+            engineHousing.position.set(0, 0, 0.35); 
             boatEngineGroup.add(engineHousing);
 
             const engineShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.2), blackMat);
@@ -758,13 +737,13 @@
             boatEngineGroup.add(engineShaft);
 
             boatPropeller = new THREE.Group();
-            boatPropeller.position.set(0, -1.1, 0.35);
+            boatPropeller.position.set(0, -1.1, 0.35); 
             boatPropeller.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.3).rotateX(Math.PI / 2), blackMat));
-
-            for (let i = 0; i < 3; i++) {
+            
+            for(let i=0; i<3; i++) {
                 const bBlade = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.35, 0.12), rimMat);
                 bBlade.rotation.z = (Math.PI * 2 / 3) * i;
-                bBlade.rotation.x = Math.PI / 4;
+                bBlade.rotation.x = Math.PI / 4; 
                 bBlade.position.x = Math.sin(bBlade.rotation.z) * 0.15;
                 bBlade.position.y = Math.cos(bBlade.rotation.z) * 0.15;
                 boatPropeller.add(bBlade);
@@ -779,7 +758,7 @@
             // ระบบ 5: แขนโดรน 4 ขา
             // ==========================================
             const droneArmPositions = [
-                { dirX: 1, z: -1.2 }, { dirX: -1, z: -1.2 }, { dirX: 1, z: 1.2 }, { dirX: -1, z: 1.2 }
+                { dirX: 1, z: -1.2 }, { dirX: -1, z: -1.2 }, { dirX: 1, z: 1.2 }, { dirX: -1, z: 1.2 }  
             ];
             droneArmPositions.forEach(pos => {
                 const dArmGroup = new THREE.Group();
@@ -811,7 +790,7 @@
             arm.position.set(0, -0.5, -2.4);
             brushGroup.add(arm);
 
-            sweeper = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.2, 16).rotateZ(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.9 }));
+            sweeper = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.2, 16).rotateZ(Math.PI/2), new THREE.MeshStandardMaterial({ color: 0x8B4513, roughness: 0.9 }));
             sweeper.position.set(0, -0.6, -2.7);
             brushGroup.add(sweeper);
             robotGroup.add(brushGroup);
@@ -830,59 +809,59 @@
             scene.add(robotGroup);
         }
 
-        window.setDriveMode = function (mode) {
+        window.setDriveMode = function(mode) {
             currentMode = mode;
-
+            
             document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById('btn-' + mode).classList.add('active');
 
             if (mode === 'track') {
-                targetRobotY = 0.8;
+                targetRobotY = 0.8; 
                 carWheels.forEach(w => w.targetY = 0.2);
                 propWheels.forEach(w => w.targetY = 0.2);
                 boatEngineGroup.targetRotationX = Math.PI / 1.6;
-                droneArms.forEach(arm => arm.targetX = 0);
-
+                droneArms.forEach(arm => arm.targetX = 0); 
+                
             } else if (mode === 'car') {
-                targetRobotY = 1.1;
-                carWheels.forEach(w => { w.mesh.visible = true; w.targetY = -0.7; });
+                targetRobotY = 1.1; 
+                carWheels.forEach(w => { w.mesh.visible = true; w.targetY = -0.7; }); 
                 propWheels.forEach(w => w.targetY = 0.2);
                 boatEngineGroup.targetRotationX = Math.PI / 1.6;
                 droneArms.forEach(arm => arm.targetX = 0);
 
             } else if (mode === 'propeller') {
-                targetRobotY = 1.1;
-                propWheels.forEach(w => { w.mesh.visible = true; w.targetY = -0.7; });
+                targetRobotY = 1.1; 
+                propWheels.forEach(w => { w.mesh.visible = true; w.targetY = -0.7; }); 
                 carWheels.forEach(w => w.targetY = 0.2);
                 boatEngineGroup.targetRotationX = Math.PI / 1.6;
                 droneArms.forEach(arm => arm.targetX = 0);
 
             } else if (mode === 'boat') {
-                targetRobotY = 1.1;
-                carWheels.forEach(w => w.targetY = 0.2);
-                propWheels.forEach(w => { w.mesh.visible = true; w.targetY = -0.7; });
-                boatEngineGroup.targetRotationX = 0;
+                targetRobotY = 1.1; 
+                carWheels.forEach(w => w.targetY = 0.2); 
+                propWheels.forEach(w => { w.mesh.visible = true; w.targetY = -0.7; }); 
+                boatEngineGroup.targetRotationX = 0; 
                 droneArms.forEach(arm => arm.targetX = 0);
 
             } else if (mode === 'drone') {
-                targetRobotY = 4.0;
-                carWheels.forEach(w => w.targetY = 0.2);
-                propWheels.forEach(w => w.targetY = 0.2);
+                targetRobotY = 4.0; 
+                carWheels.forEach(w => w.targetY = 0.2); 
+                propWheels.forEach(w => w.targetY = 0.2); 
                 boatEngineGroup.targetRotationX = Math.PI / 1.6;
-
-                droneArms.forEach(arm => {
-                    arm.mesh.visible = true;
-                    arm.targetX = arm.dirX * 0.9;
+                
+                droneArms.forEach(arm => { 
+                    arm.mesh.visible = true; 
+                    arm.targetX = arm.dirX * 0.9; 
                 });
             }
         }
 
-        window.toggleBellyLight = function () {
+        window.toggleBellyLight = function() {
             isBellyLightOn = !isBellyLightOn;
-
+            
             if (bellySpotLight) bellySpotLight.visible = isBellyLightOn;
             if (bellyLightBeam) bellyLightBeam.visible = isBellyLightOn;
-
+            
             const btn = document.getElementById('btn-belly-light');
             if (isBellyLightOn) {
                 btn.classList.add('active');
@@ -903,26 +882,51 @@
                 renderer.setSize(window.innerWidth, window.innerHeight);
             });
 
+            // ==========================================
+            // ระบบควบคุมมุมกล้องด้วยการสัมผัส/ปัดหน้าจอ และเมาส์
+            // ==========================================
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
-            let camAngleHorizontal = Math.PI * 0.85;
+            let camAngleHorizontal = Math.PI * 0.85; 
             let camAngleVertical = Math.PI / 6;
             const camDistance = 9;
 
-            document.addEventListener('mousedown', () => isDragging = true);
+            // สำหรับ Mouse
+            document.addEventListener('mousedown', (e) => {
+                if (e.target.closest('.btn') || e.target.closest('#btn-turbo') || e.target.closest('.mode-btn')) return;
+                isDragging = true;
+                previousMousePosition = { x: e.offsetX, y: e.offsetY };
+            });
             document.addEventListener('mouseup', () => isDragging = false);
             document.addEventListener('mousemove', (e) => {
                 if (isDragging) {
-                    const deltaMove = {
-                        x: e.offsetX - previousMousePosition.x,
-                        y: e.offsetY - previousMousePosition.y
-                    };
+                    const deltaMove = { x: e.offsetX - previousMousePosition.x, y: e.offsetY - previousMousePosition.y };
                     camAngleHorizontal -= deltaMove.x * 0.01;
                     camAngleVertical -= deltaMove.y * 0.01;
                     camAngleVertical = Math.max(0.1, Math.min(Math.PI / 2 - 0.1, camAngleVertical));
                 }
                 previousMousePosition = { x: e.offsetX, y: e.offsetY };
             });
+
+            // สำหรับ Touch Screen (มือถือ)
+            document.addEventListener('touchstart', (e) => {
+                // ข้ามการหมุนกล้องถ้าผู้ใช้แตะโดนปุ่ม UI
+                if (e.target.closest('.btn') || e.target.closest('#btn-turbo') || e.target.closest('#mode-panel')) return;
+                isDragging = true;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: false });
+            
+            document.addEventListener('touchend', () => isDragging = false);
+            
+            document.addEventListener('touchmove', (e) => {
+                if (isDragging) {
+                    const deltaMove = { x: e.touches[0].clientX - previousMousePosition.x, y: e.touches[0].clientY - previousMousePosition.y };
+                    camAngleHorizontal -= deltaMove.x * 0.01;
+                    camAngleVertical -= deltaMove.y * 0.01;
+                    camAngleVertical = Math.max(0.1, Math.min(Math.PI / 2 - 0.1, camAngleVertical));
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: false });
 
             camera.updatePositionAroundRobot = () => {
                 camera.position.x = robotGroup.position.x + camDistance * Math.sin(camAngleHorizontal) * Math.cos(camAngleVertical);
@@ -931,6 +935,9 @@
                 camera.lookAt(robotGroup.position.x, robotGroup.position.y, robotGroup.position.z);
             };
 
+            // ==========================================
+            // ปุ่มทิศทาง D-Pad
+            // ==========================================
             const addTouch = (id, keyName) => {
                 const elem = document.getElementById(id);
                 elem.addEventListener('mousedown', () => keys[keyName] = true);
@@ -943,13 +950,16 @@
             addTouch('btn-up', 'forward'); addTouch('btn-down', 'backward');
             addTouch('btn-left', 'left'); addTouch('btn-right', 'right');
 
+            // ==========================================
+            // ปุ่ม Turbo
+            // ==========================================
             const btnTurbo = document.getElementById('btn-turbo');
             const setTurboState = (active) => {
                 isTurbo = active;
-                if (active) btnTurbo.classList.add('active');
+                if(active) btnTurbo.classList.add('active');
                 else btnTurbo.classList.remove('active');
             };
-
+            
             btnTurbo.addEventListener('mousedown', () => setTurboState(true));
             btnTurbo.addEventListener('mouseup', () => setTurboState(false));
             btnTurbo.addEventListener('mouseleave', () => setTurboState(false));
@@ -958,36 +968,36 @@
         }
 
         function handleKey(code, isPressed) {
-            switch (code) {
+            switch(code) {
                 case 'KeyW': case 'ArrowUp': keys.forward = isPressed; break;
                 case 'KeyS': case 'ArrowDown': keys.backward = isPressed; break;
                 case 'KeyA': case 'ArrowLeft': keys.left = isPressed; break;
                 case 'KeyD': case 'ArrowRight': keys.right = isPressed; break;
-
-                case 'ShiftLeft': case 'ShiftRight':
-                    isTurbo = isPressed;
+                
+                case 'ShiftLeft': case 'ShiftRight': 
+                    isTurbo = isPressed; 
                     const btnTurbo = document.getElementById('btn-turbo');
-                    if (isPressed) btnTurbo.classList.add('active');
+                    if(isPressed) btnTurbo.classList.add('active');
                     else btnTurbo.classList.remove('active');
                     break;
-
-                case 'Digit1': if (isPressed) setDriveMode('track'); break;
-                case 'Digit2': if (isPressed) setDriveMode('car'); break;
-                case 'Digit3': if (isPressed) setDriveMode('propeller'); break;
-                case 'Digit4': if (isPressed) setDriveMode('boat'); break;
-                case 'Digit5': if (isPressed) setDriveMode('drone'); break;
+                
+                case 'Digit1': if(isPressed) setDriveMode('track'); break;
+                case 'Digit2': if(isPressed) setDriveMode('car'); break;
+                case 'Digit3': if(isPressed) setDriveMode('propeller'); break;
+                case 'Digit4': if(isPressed) setDriveMode('boat'); break;
+                case 'Digit5': if(isPressed) setDriveMode('drone'); break;
             }
         }
 
         function updateFaceEmotion(actualMove, actualTurn) {
             if (blinkTimer > 0) {
                 blinkTimer--;
-                if (blinkTimer === 0) lastEmotion = '';
+                if (blinkTimer === 0) lastEmotion = ''; 
                 return;
             }
 
             if (Math.random() < 0.015) {
-                blinkTimer = 10;
+                blinkTimer = 10; 
                 drawFace('blink');
                 return;
             }
@@ -1022,41 +1032,41 @@
 
             // หมุนหัวเซ็นเซอร์ LiDAR
             if (lidarSpinner) {
-                lidarSpinner.rotation.y -= 0.15;
+                lidarSpinner.rotation.y -= 0.15; 
                 let lidarPos = new THREE.Vector3();
                 lidarSpinner.getWorldPosition(lidarPos);
                 let baseQuat = new THREE.Quaternion();
                 lidarSpinner.getWorldQuaternion(baseQuat);
 
-                for (let angle = 0; angle <= Math.PI / 4; angle += Math.PI / 8) {
+                for(let angle = 0; angle <= Math.PI/4; angle += Math.PI/8) {
                     let dir = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
                     dir.applyQuaternion(baseQuat).normalize();
                     raycaster.set(lidarPos, dir);
                     let hits = raycaster.intersectObjects(obstacles);
                     if (hits.length > 0 && hits[0].distance < 35) {
-                        hits[0].object.material.emissiveIntensity = 1.0;
+                        hits[0].object.material.emissiveIntensity = 1.0; 
                     }
                 }
             }
 
             obstacles.forEach(obs => {
                 if (obs.material.emissiveIntensity > 0) {
-                    obs.material.emissiveIntensity -= 0.02;
+                    obs.material.emissiveIntensity -= 0.02; 
                 }
             });
 
             let actualTargetY = targetRobotY;
-            if (currentMode === 'drone') actualTargetY += Math.sin(time * 3) * 0.2;
+            if (currentMode === 'drone') actualTargetY += Math.sin(time * 3) * 0.2; 
             robotGroup.position.y += (actualTargetY - robotGroup.position.y) * 0.1;
-
+            
             carWheels.forEach(w => {
                 w.mesh.position.y += (w.targetY - w.mesh.position.y) * 0.15;
-                if (w.targetY > 0 && w.mesh.position.y > 0.1) w.mesh.visible = false;
+                if(w.targetY > 0 && w.mesh.position.y > 0.1) w.mesh.visible = false;
             });
 
             propWheels.forEach(w => {
                 w.mesh.position.y += (w.targetY - w.mesh.position.y) * 0.15;
-                if (w.targetY > 0 && w.mesh.position.y > 0.1) w.mesh.visible = false;
+                if(w.targetY > 0 && w.mesh.position.y > 0.1) w.mesh.visible = false;
             });
 
             if (boatEngineGroup) {
@@ -1081,21 +1091,21 @@
             let actualMove = 0; let actualTurn = 0;
             let targetPitch = 0; let targetRoll = 0;
 
-            if (keys.forward) {
-                speedL -= curMoveSpeed; speedR -= curMoveSpeed; actualMove -= curMoveSpeed;
-                if (currentMode === 'drone') targetPitch = -0.15;
+            if (keys.forward) { 
+                speedL -= curMoveSpeed; speedR -= curMoveSpeed; actualMove -= curMoveSpeed; 
+                if (currentMode === 'drone') targetPitch = -0.15; 
             }
-            if (keys.backward) {
-                speedL += curMoveSpeed; speedR += curMoveSpeed; actualMove += curMoveSpeed;
-                if (currentMode === 'drone') targetPitch = 0.15;
+            if (keys.backward) { 
+                speedL += curMoveSpeed; speedR += curMoveSpeed; actualMove += curMoveSpeed; 
+                if (currentMode === 'drone') targetPitch = 0.15;  
             }
-            if (keys.left) {
-                speedL += curTurnSpeed; speedR -= curTurnSpeed; actualTurn += curTurnSpeed;
-                if (currentMode === 'drone') targetRoll = 0.15;
+            if (keys.left) { 
+                speedL += curTurnSpeed; speedR -= curTurnSpeed; actualTurn += curTurnSpeed; 
+                if (currentMode === 'drone') targetRoll = 0.15; 
             }
-            if (keys.right) {
-                speedL -= curTurnSpeed; speedR -= curTurnSpeed; actualTurn -= curTurnSpeed;
-                if (currentMode === 'drone') targetRoll = -0.15;
+            if (keys.right) { 
+                speedL -= curTurnSpeed; speedR -= curTurnSpeed; actualTurn -= curTurnSpeed; 
+                if (currentMode === 'drone') targetRoll = -0.15; 
             }
 
             // กังหันลมจะหมุนเร็วขึ้นเมื่อหุ่นยนต์เคลื่อนที่
@@ -1110,8 +1120,8 @@
                 flameL.scale.set(1, 1, fireScale); flameR.scale.set(1, 1, fireScale);
                 flameMat.color.setHex(Math.random() > 0.5 ? 0xff5500 : 0x00ffff);
             } else {
-                if (flameL) flameL.visible = false;
-                if (flameR) flameR.visible = false;
+                if(flameL) flameL.visible = false;
+                if(flameR) flameR.visible = false;
             }
 
             updateFaceEmotion(actualMove, actualTurn);
@@ -1129,8 +1139,8 @@
                 robotGroup.rotation.y += actualTurn;
 
                 innerTrackWheels.forEach((w, i) => w.rotation.x += (i < 3 ? speedR : speedL) * 3);
-                if (trackTexR) { trackTexR.offset.x += speedR * 2; trackTexR.offset.y += speedR * 2; }
-                if (trackTexL) { trackTexL.offset.x += speedL * 2; trackTexL.offset.y += speedL * 2; }
+                if(trackTexR) { trackTexR.offset.x += speedR * 2; trackTexR.offset.y += speedR * 2; }
+                if(trackTexL) { trackTexL.offset.x += speedL * 2; trackTexL.offset.y += speedL * 2; }
 
                 if (currentMode === 'car') {
                     carWheels.forEach((w, i) => w.mesh.rotation.x += (i < 3 ? speedR : speedL) * 3);
@@ -1141,7 +1151,7 @@
                 }
 
                 if (currentMode === 'boat' && boatPropeller) {
-                    boatPropeller.rotation.z -= actualMove * 10;
+                    boatPropeller.rotation.z -= actualMove * 10; 
                 }
 
                 if (sweeper && actualMove !== 0) {
@@ -1154,5 +1164,4 @@
         }
     </script>
 </body>
-
 </html>
